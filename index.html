@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jonathan Bouza | Propulsion Test Engineering Portfolio</title>
+  <meta name="description" content="Jonathan Bouza: NASA New York Space Grant Fellow, applied physics graduate and mechanical engineering technology student working toward propulsion test engineering. Rocket motor test stand, nozzle flow analysis in Python, experimental measurement.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Portfolio</p>
+    <h1>Jonathan Bouza</h1>
+    <p class="lede">NASA New York Space Grant Fellow, Applied Physics graduate and Mechanical Engineering Technology student working toward <strong>propulsion test engineering</strong>: building a rocket motor test stand and modeling nozzle flow from first principles.</p>
+    <nav class="links" aria-label="Profiles">
+      <a class="btn" href="https://github.com/JonBouzaRPRL">GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/jonathan-bouza-787a17168/">LinkedIn</a>
+      <!-- TODO: add a résumé link once the PDF is in the repo, e.g. <a class="btn" href="resume.pdf">Résumé</a> -->
+    </nav>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#arcturus">Test Stand</a>
+    <a href="#nozzle">Nozzle Solver</a>
+    <a href="#fellowship">NASA Fellowship</a>
+    <a href="#experience">Experience</a>
+    <a href="#labs">Experimental Methods</a>
+    <a href="#design">Design &amp; Fabrication</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ FEATURED: TEST STAND ============ -->
+  <section id="arcturus" class="feature">
+    <div class="feature-head">
+      <p class="tag">Featured · Hardware · In progress</p>
+      <h2>Project Arcturus: Rocket Motor Static Test Stand</h2>
+      <p>A modular static-fire test stand for hobby rocket motors up to F class, designed to fire solid motors horizontally and liquid motors vertically. It measures thrust and propellant mass at the same time, so mass-flow rate can be pulled out of the burn and a corrected thrust curve recovered.</p>
+    </div>
+
+    <div class="feature-body">
+      <div>
+        <h3>Instrumentation &amp; data acquisition</h3>
+        <ul>
+          <li>Two load cells on HX711 amplifiers: one for <strong>thrust</strong>, one for <strong>propellant mass</strong></li>
+          <li>Arduino Mega logging time, mass, thrust and burn rate to SD card as CSV, targeting about <strong>50 Hz</strong></li>
+          <li>Calibration against known weights and forces so the outputs read directly in kg and N</li>
+          <li>Circuit and firmware simulated in Wokwi before fabrication</li>
+        </ul>
+        <h3>Safety logic</h3>
+        <ul>
+          <li>State machine: SAFE → ARMED → COUNTDOWN → FIRING → POSTFIRE</li>
+          <li>Separate latching <strong>arm</strong> switch and momentary <strong>fire</strong> button</li>
+          <li>Interlock / E-stop that has to be closed before a countdown can start</li>
+          <li>5 s countdown with a warning light, and a time-limited igniter pulse</li>
+        </ul>
+        <h3>Structure</h3>
+        <ul>
+          <li>Modular frame designed in SolidWorks, with FEA in Inventor Simulation to check the stand's rigidity under static-fire loads</li>
+        </ul>
+        <h3>Test plan</h3>
+        <ol class="stages">
+          <li><b>Alpha</b>: build and commission the stand</li>
+          <li><b>Bravo</b>: validate it against known commercial motors, then compare measured performance with OpenMotor, OpenRocket and RPA predictions</li>
+          <li><b>Charlie</b>: mobile launch platform built to NAR safety standards</li>
+          <li><b>Delta</b>: repeatable results, then move on to competition rockets</li>
+        </ol>
+        <p class="note">Firmware drafted with AI assistance (ChatGPT) and reviewed by me. Circuit review before first fire is part of the plan.</p>
+        <p><a class="btn small" href="https://docs.google.com/document/d/e/2PACX-1vQwP-rVIa17EpmKWkcNH0f_kQShDFVGwjbc4Pif33JHUVdyk5nfGfNf7YPT65gOAWGDPM_qBYIGIppH/pub">Project journal</a></p>
+      </div>
+      <div class="media-stack">
+        <!-- TODO: replace placeholders with real photos -->
+        <div class="placeholder">Photo coming soon: test stand frame</div>
+        <div class="placeholder">Coming soon: wiring diagram / Wokwi circuit</div>
+        <div class="placeholder">Coming soon: first measured thrust curve</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURED: NOZZLE SOLVER ============ -->
+  <section id="nozzle" class="feature">
+    <div class="feature-head">
+      <p class="tag">Featured · Analysis · Python</p>
+      <h2>Quasi-1D Isentropic Nozzle Solver</h2>
+      <p>Milestone 1 of a six-part propulsion analysis series: a nozzle flow solver written in Python (NumPy, SciPy, Matplotlib) from first principles. It sizes a conical nozzle, solves Mach number, pressure, temperature and velocity along the axis, computes engine performance, and runs an expansion-ratio trade study. Every output is checked against independent values.</p>
+    </div>
+
+    <div class="feature-body">
+      <div>
+        <h3>Results: 7 MPa, 3500 K, γ = 1.2, ε = 10</h3>
+        <table>
+          <thead><tr><th></th><th>Sea level</th><th>Vacuum</th></tr></thead>
+          <tbody>
+            <tr><th>Thrust</th><td>21.96 kN</td><td>23.95 kN</td></tr>
+            <tr><th>Thrust coefficient</th><td>1.598</td><td>1.742</td></tr>
+            <tr><th>Specific impulse</th><td>288.9 s</td><td>315.1 s</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>Mass flow 7.750 kg/s, c* 1773 m/s, exit Mach 3.28</li>
+          <li>Over-expanded at sea level: exit pressure 87.8 kPa, below 101.3 kPa ambient</li>
+          <li>Optimum expansion ratio found with a root finder: <strong>8.97</strong> at sea level, <strong>15.35</strong> at 50 kPa</li>
+        </ul>
+        <h3>Validation</h3>
+        <ul>
+          <li>Isentropic and area ratios checked against standard tables</li>
+          <li>Area–Mach solver round-trip tested, subsonic and supersonic, to 1e-6</li>
+          <li>Consistency check: thrust = ṁ · c* · C<sub>F</sub> at sea level and in vacuum</li>
+        </ul>
+        <p class="note">All code is mine. Claude Code was used in a guidance role only: milestone specs, independent expected values for the checks, and review.</p>
+        <p>
+          <a class="btn small" href="https://github.com/JonBouzaRPRL/propulsion">Repository</a>
+          <a class="btn small" href="https://github.com/JonBouzaRPRL/propulsion/releases/tag/milestone-1">Milestone 1 release</a>
+        </p>
+      </div>
+      <div class="media-stack">
+        <figure>
+          <img src="images/nozzle_engine.png" alt="Four stacked plots along the nozzle axis: radius, Mach number, pressure and temperature" loading="lazy">
+          <figcaption>Flow along the nozzle: Mach rises through 1 at the throat while pressure and temperature fall.</figcaption>
+        </figure>
+        <figure>
+          <img src="images/cf_trade_study.png" alt="Thrust coefficient versus expansion ratio for sea level, 50 kPa and vacuum, with optimum points starred" loading="lazy">
+          <figcaption>C<sub>F</sub> vs expansion ratio. Stars mark the optimum where exit pressure equals ambient pressure.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FELLOWSHIP ============ -->
+  <section id="fellowship" class="feature">
+    <div class="feature-head">
+      <p class="tag">Supervising Fellow · Leadership · May 2024 – Oct 2025</p>
+      <h2>NASA New York Space Grant Fellow: Citizen-Science Sonic Boom Sensor</h2>
+      <p>A QCOSE citizen-science project to build a low-cost, IoT-based ground recording device with capability similar to NASA's CI-GRS, so that schools, universities and individual citizens could record the shock-wave signature of NASA's X-59 as it flies over. Recordings from many devices would be combined into an acoustic heat map of the flyover area, measuring the boom where it reaches the ground.</p>
+    </div>
+
+    <div class="feature-body">
+      <div>
+        <h3>Role</h3>
+        <ul>
+          <li>Supervised a team of about <strong>6 undergraduate researchers</strong> as an undergraduate, under a faculty advisor</li>
+          <li>Oversaw development of the parts purchase list and reviewed student contributions</li>
+          <li>Trained students on equipment, answered technical questions and coordinated team communication</li>
+          <li>Oversaw lab safety procedures for the student engineers</li>
+        </ul>
+        <h3>Hardware</h3>
+        <ul>
+          <li>Two test beds: <strong>Teensy 4.0</strong> and <strong>Raspberry Pi 5</strong></li>
+          <li>Uninterrupted power supply (UPS) on each test bed, with a renewable solar charging option</li>
+          <li>Weatherproof enclosures: I designed a 3D-printable case, evaluated alongside modified off-the-shelf weather boxes with cable routing for the solar and UPS system</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Power system &amp; endurance testing</h3>
+        <p class="result">Reworked the power supply design so the system ran continuously for <strong>over 40 hours</strong> while recording, validated through repeated testing.</p>
+        <p>I ran the power testing to find how long a test bed could run on battery alone. I wrote Arduino C test firmware that:</p>
+        <ul>
+          <li>Blinked the onboard LED at startup to confirm the script was running</li>
+          <li>Logged the elapsed time since start, saving the file at every increment</li>
+          <li>Left a record behind when the battery died: the last saved timestamp gives the run time, because every sample was written to storage immediately</li>
+        </ul>
+        <!-- TODO: add a photo of a test bed or enclosure if one turns up -->
+        <div class="placeholder">Photo coming soon: test bed / enclosure</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section id="experience">
+    <h2>Experience</h2>
+    <div class="xp">
+      <article>
+        <div class="xp-head"><h3>Physics Tutor</h3><span>Sept 2023 – Present</span></div>
+        <p class="xp-org">Farmingdale State College · Professional Physics Tutor since Sept 2026</p>
+        <ul>
+          <li>Teach university-level classical mechanics, electromagnetism and quantum mechanics, now focused on group lecture sessions</li>
+          <li>Track session reports to measure student performance</li>
+        </ul>
+      </article>
+      <article>
+        <div class="xp-head"><h3>Computational Research Assistant</h3><span>May 2023 – Oct 2025</span></div>
+        <p class="xp-org">Farmingdale State College</p>
+        <ul>
+          <li>Modeled atmospheric weather profiles in Python and NumPy to simulate supersonic acoustic propagation and shock-wave boundary layers for aerospace research</li>
+          <li>Delivered technical status updates and data visualizations to faculty and student research groups, keeping the project aligned with its milestones</li>
+          <li>Presented project results at the <strong>Acoustical Society of America</strong> conference, Ottawa 2023</li>
+        </ul>
+      </article>
+      <article>
+        <div class="xp-head"><h3>Founder / Operator</h3><span>Jul 2021 – Aug 2022</span></div>
+        <p class="xp-org">Technetium3D</p>
+        <ul>
+          <li>Designed and manufactured custom PC airflow components using SolidWorks and CFD simulation to improve cooling</li>
+          <li>Ran the full product lifecycle: client requirements, rapid prototyping and quality assurance</li>
+        </ul>
+      </article>
+      <article>
+        <div class="xp-head"><h3>Analytical Chemical Laboratory Technician</h3><span>Jun 2021 – Nov 2021</span></div>
+        <p class="xp-org">Astro Electroplating</p>
+        <ul>
+          <li>Ran quality-control tests to <strong>AS9100</strong> and <strong>ISO 9001:2008</strong>: thermal cycling, thermal storage, coulometric, spectroscopy, titration and XRF non-destructive testing</li>
+          <li>Built a statistical process control dashboard in Excel for the production floor, cutting the rejection rate by <strong>30%</strong></li>
+          <li>Configured fluid loops from P&amp;ID schematics for a salt-fog corrosion tester to <strong>ISO 9227</strong></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ LABS ============ -->
+  <section id="labs">
+    <h2>Experimental Methods &amp; Uncertainty Analysis</h2>
+    <p class="section-lede">Measurement-focused lab work: getting a number off real hardware, putting an uncertainty on it, and tracking down what went wrong when it disagreed. Error analysis was done with least-squares fits in Python.</p>
+    <div class="grid">
+      <article class="card">
+        <h3>Electron Charge-to-Mass Ratio</h3>
+        <p>Bent an electron beam with a Helmholtz-coil magnetic field and extracted e/m from the slope of a linearized fit.</p>
+        <p class="result">Result: within <strong>1.25%</strong> of the accepted value</p>
+        <a href="https://docs.google.com/document/d/e/2PACX-1vQMOq99zeKaAWtKJgZQ4fekn_xf4rXMxHiHg48v_Ipz71cHGrhC5UPCfiH6XgNQv_8etSU_iIktm1FN/pub">Full report →</a>
+      </article>
+      <article class="card">
+        <h3>Planck's Constant (Photoelectric Effect)</h3>
+        <p>Measured stopping voltage against light frequency from a mercury source and confirmed Einstein's predictions on frequency and intensity.</p>
+        <p class="result">Result: individual trials within <strong>2.1–7.1%</strong> of the accepted value</p>
+        <a href="https://docs.google.com/document/d/e/2PACX-1vQoy-Fxl1aWuPkVG9NCAbyXu-D-XvB7U6A_UempCUdB_Rw8LKkjihPvRZHbirNBs_hp1uIvNpQ2R76c/pub">Full report →</a>
+      </article>
+      <article class="card">
+        <h3>Speed of Light (Relative Phase)</h3>
+        <p>Measured c from the phase difference between two laser beam paths. A failing photodetector introduced a systematic error, which I traced and quantified.</p>
+        <p class="result">Result: about 20% off with the faulty detector; about <strong>4%</strong> on the trial it didn't affect</p>
+        <a href="https://docs.google.com/document/d/e/2PACX-1vSGSPL0rGLRXs5kuQ5vrwiUP3PbbsrCWb648QHCE6-opOFMkbu21d9jLH73-Mxr2LxLFbW10KHIOBuq/pub">Full report →</a>
+      </article>
+      <article class="card">
+        <h3>RLC Circuit Damping</h3>
+        <p>Linearized the under-, critically- and over-damped responses of an RLC circuit to test them against theory on an oscilloscope.</p>
+        <p class="result">Finding: identified the inductor's internal resistance as the main source of the discrepancy</p>
+        <a href="https://docs.google.com/document/d/e/2PACX-1vSgmRudCSltf1l_3_6rdTnE58MTNmvVGc4Cj0azD8Jh6DJjUBFlKsq8_VqetGmjqGrKc33uF2uTB3NE/pub">Full report →</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ DESIGN ============ -->
+  <section id="design">
+    <h2>Design &amp; Fabrication</h2>
+    <div class="grid">
+      <article class="card">
+        <img src="images/fan-intake.png" alt="3D model of a converging-diverging fan intake for a Lian Li O11D case" loading="lazy">
+        <h3>Converging-Diverging Fan Intake</h3>
+        <p>A product from my company, Technetium3D: a printed intake for the Lian Li O11D case that pushes more air over the motherboard and radiator. SimScale CFD predicted about a <strong>30% increase in flow rate</strong>, and customer feedback matched the predicted cooling.</p>
+      </article>
+      <article class="card">
+        <!-- TODO: add images/bilskirnir.png -->
+        <div class="placeholder">Image coming soon</div>
+        <h3>Bilskirnir Hobby Rocket</h3>
+        <p>A hobby rocket designed and simulated in OpenRocket, then modeled in SolidWorks.</p>
+      </article>
+      <article class="card">
+        <img src="images/spherical-die.png" alt="3D model of a spherical eight-sided die" loading="lazy">
+        <h3>Spherical Die</h3>
+        <p>A spherical eight-sided die with an internal ball bearing that makes it settle on a face like a conventional die.</p>
+      </article>
+      <article class="card">
+        <img src="images/cable-ring.png" alt="3D model of an angled cable guide ring" loading="lazy">
+        <h3>Cable Guide Ring</h3>
+        <p>An angled raceway ring for routing cables.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section id="skills">
+    <h2>Skills</h2>
+    <div class="skills">
+      <div>
+        <h3>Test &amp; Quality</h3>
+        <p>Statistical process control, quality control to AS9100 / ISO 9001, failure analysis, root cause analysis, environmental testing (thermal cycling, salt fog to ISO 9227), XRF non-destructive testing, battery endurance testing, P&amp;ID</p>
+      </div>
+      <div>
+        <h3>Instrumentation &amp; Hardware</h3>
+        <p>Load cells and HX711 amplifiers, Arduino data acquisition, Teensy 4.0, Raspberry Pi 5, Wokwi circuit simulation, oscilloscopes, function generators, additive manufacturing</p>
+      </div>
+      <div>
+        <h3>Analysis &amp; Programming</h3>
+        <p>Python (NumPy, SciPy, Matplotlib), MATLAB / Simulink, C++, Arduino C, root finding, least-squares fitting, uncertainty and error analysis, Excel, Claude Code</p>
+      </div>
+      <div>
+        <h3>Design &amp; Simulation</h3>
+        <p>SolidWorks, Creo, Siemens NX, Inventor, Fusion 360, AutoCAD, ANSYS Workbench, FEA, SimScale CFD, OpenRocket, RockSim, GD&amp;T, technical drawing, technical writing</p>
+      </div>
+    </div>
+
+    <h2 class="sub">Education</h2>
+    <ul class="certs">
+      <li><strong>B.S. Mechanical Engineering Technology</strong>: Farmingdale State College (SUNY), expected December 2026</li>
+      <li><strong>B.S. Aeronautical Science: Professional Pilot</strong>: Farmingdale State College (SUNY), expected December 2026</li>
+      <li><strong>B.A. Applied Physics</strong>: Binghamton University (SUNY), 2020</li>
+    </ul>
+
+    <h2 class="sub">Certifications</h2>
+    <ul class="certs">
+      <li><strong>FAA Private Pilot Certificate</strong></li>
+      <li><strong>Six Sigma White Belt</strong> (December 2026)</li>
+      <li><strong>FAA: Aeronautical Decision Making for VFR Flight</strong>: completed the FAA safety course on VFR decision making.</li>
+    </ul>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="contact">
+    <h2>Contact</h2>
+    <p>The best way to reach me is through LinkedIn.</p>
+    <p><a class="btn" href="https://www.linkedin.com/in/jonathan-bouza-787a17168/">Message me on LinkedIn</a></p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Jonathan Bouza</div>
+</footer>
+
+</body>
+</html>
